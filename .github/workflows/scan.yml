@@ -74,7 +74,7 @@ jobs:
                   echo "image=${IMAGE_NAME}:${tag#v}" >> "$GITHUB_OUTPUT"
             - name: Scan image
               if: ${{ steps.release.outputs.image != '' }}
-              uses: elixir-cloud-aai/.github/actions/scan-image@743e82d290a53768454999e413756a924e383259 # v1.0.0
+              uses: elixir-cloud-aai/.github/actions/scan-image@bf3840c9c072aaf37d6cafe199aaa1994087d1ef # v1.2.0
               with:
                   image: ${{ steps.release.outputs.image }}
                   category: release-image
