@@ -218,8 +218,9 @@ test.describe("service details", () => {
                 await openPage(page, "/dashboard/services", [isApprovalsRead]);
                 await page.getByLabel("Search services").fill(service.name);
                 // the name's cell also holds the pending badge; the details
-                // read the service's sync: requests cut off by leaving the
-                // page fail, and the app logs them
+                // read the service's sync, then the registry's listing:
+                // requests cut off by leaving the page fail, and the app
+                // logs them
                 await waitForReads(
                     page,
                     () =>
@@ -229,7 +230,10 @@ test.describe("service details", () => {
                                 exact: true,
                             })
                             .click(),
-                    [isRead(`/services/${service.id}/sync`)],
+                    [
+                        isRead(`/services/${service.id}/sync`),
+                        isRead("/service-info/listing"),
+                    ],
                 );
                 const dialog = page.getByRole("dialog");
                 await expect(
@@ -254,7 +258,7 @@ test.describe("service details", () => {
                 await openPage(
                     page,
                     `/dashboard/services/view/${service.id}`,
-                    serviceReads(service.id),
+                    adminServiceReads(service.id),
                 );
                 const card = page.locator("[data-slot=card]");
                 await expect(card).toContainText("Service Details");

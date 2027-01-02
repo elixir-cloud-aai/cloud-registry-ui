@@ -121,11 +121,14 @@ ended: `waitForReads()` of `e2e/fixtures.ts` around what starts them (or
 `openPage()` for `page.goto()`), with matchers of the responses to the
 reads that the page starts last (see the function's comment), e.g.
 `isApprovalsRead` for the lists of users who are logged in,
-`serviceReads()` for a service's page, `editFormReads()` for its edit
+`serviceReads()` for a service's page (`adminServiceReads()` for admins in
+admin mode, if the service has no sync), `editFormReads()` for its edit
 form, and `isRead(path)` for the reads of any other path (e.g.
 `isRead("/services")` for the list of guests). Not
 `waitForLoadState("networkidle")`, which may return before the app has
-started its reads. Selects of the app are opened with `openList()`, which
+started its reads. Before a test changes the session's cookies, it leaves
+the app with `leaveApp()`, as an open page may load again for the other
+user. Selects of the app are opened with `openList()`, which
 waits until their options take clicks.
 
 `E2E_BASE_URL` points the tests to an app that runs already, e.g.
