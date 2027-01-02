@@ -17,7 +17,9 @@ import {
 
 /**
  * Open a service's page, once its reads have finished, those for the
- * user's roles included
+ * user's roles included. Only without admin rights (in user mode, or if
+ * they don't apply): with them, the page reads more, see
+ * `adminServiceReads()`
  * @param page Page, logged in
  * @param id ID of the service
  */

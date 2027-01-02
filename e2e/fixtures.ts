@@ -91,9 +91,10 @@ function serviceReads(id: string) {
 /**
  * The reads that a service's page starts last for admins in admin mode:
  * those of `serviceReads()` and, once they show that the service isn't
- * synced, the listing of the registry (see `useOwnEntry()`). Not for
- * services with sync, or if the registry's rules turn sync off: the page
- * doesn't read the listing then
+ * synced, the listing of the registry (see `useOwnEntry()`). Use
+ * `serviceReads()` for services with sync, if the registry's rules turn
+ * sync off, or if the admin rights don't apply: the page doesn't read the
+ * listing then, and the wait would only end with the test's timeout
  * @param id ID of the service
  * @returns Matchers for `waitForReads()`
  */
