@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import {
+    adminServiceReads,
     expect,
     isApprovalsRead,
     isRead,
+    leaveApp,
     login,
     openPage,
     registerService,
@@ -95,7 +97,7 @@ test.describe("admin mode", () => {
         await waitForReads(
             page,
             () => userMode.click(),
-            serviceReads(service.id),
+            adminServiceReads(service.id),
         );
         await expect(adminMode).toBeVisible();
         await expect(adminMode).toHaveAttribute("aria-pressed", "true");
@@ -106,7 +108,11 @@ test.describe("admin mode", () => {
 
         // kept on reloads; the switch below loads the page again, which
         // would cut off its reads
-        await waitForReads(page, () => page.reload(), serviceReads(service.id));
+        await waitForReads(
+            page,
+            () => page.reload(),
+            adminServiceReads(service.id),
+        );
         await expect(adminMode).toBeVisible();
         await expect(verify).toBeVisible();
 
@@ -160,6 +166,7 @@ test.describe("admin mode", () => {
                 });
                 await expect.poll(() => hasRedBackground(adminMode)).toBe(true);
             }
+            await leaveApp(page);
             await page.context().clearCookies();
         }
     });

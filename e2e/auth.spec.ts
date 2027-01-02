@@ -1,6 +1,7 @@
 import {
     expect,
     isRead,
+    leaveApp,
     login,
     openPage,
     sessionCookie,
@@ -79,6 +80,7 @@ test.describe("login", () => {
         await login(page, "owner");
         // as 1.0.0-rc1 and earlier set them
         const cookies = await context.cookies();
+        await leaveApp(page);
         await context.clearCookies();
         await context.addCookies(
             cookies

@@ -1,6 +1,7 @@
 import type { Browser, Page, Request } from "@playwright/test";
 import {
     addTesType,
+    adminServiceReads,
     api,
     expect,
     isApprovalsRead,
@@ -9,7 +10,6 @@ import {
     newService,
     openPage,
     registry,
-    serviceReads,
     test,
     tokenOf,
     waitForReads,
@@ -136,11 +136,12 @@ test.describe("listing of the registry", () => {
         ).toContain(info.type.artifact);
 
         // listed after a reload, and the link opens the entry
-        await page.goto("/dashboard/service-info");
+        // (this page reads the listing, too, and the entry's page last)
+        await openPage(page, "/dashboard/service-info", [isRead(path)]);
         await waitForReads(
             page,
             () => region.getByRole("link", { name: info.id }).click(),
-            serviceReads(info.id),
+            adminServiceReads(info.id),
         );
         await page.waitForURL(`**/dashboard/services/view/${info.id}`);
         await expect(page.getByText(info.name).first()).toBeVisible();
@@ -181,7 +182,7 @@ test.describe("listing of the registry", () => {
         await waitForReads(
             page,
             () => page.goto(`/dashboard/services/view/${info.id}`),
-            serviceReads(info.id),
+            adminServiceReads(info.id),
         );
         await expect(
             page.getByText("This is the registry's own entry"),
@@ -210,7 +211,7 @@ test.describe("listing of the registry", () => {
         await waitForReads(
             page,
             () => page.goto(`/dashboard/services/view/${id}`),
-            serviceReads(id),
+            adminServiceReads(id),
         );
         await expect(
             page.getByRole("button", { name: "Turn sync on" }),

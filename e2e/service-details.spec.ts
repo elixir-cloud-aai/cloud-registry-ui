@@ -1,5 +1,6 @@
 import type { Browser, Locator, Page } from "@playwright/test";
 import {
+    adminServiceReads,
     api,
     expect,
     isApprovalsRead,
@@ -380,7 +381,7 @@ test.describe("service details", () => {
         await openPage(
             page,
             `/dashboard/services/view/${service.id}`,
-            serviceReads(service.id),
+            adminServiceReads(service.id),
         );
         const card = page.locator("[data-slot=card]");
         await card.getByRole("button", { name: "Verify", exact: true }).click();

@@ -29,7 +29,10 @@ const takenMessage =
  * @param page Page, with the form
  */
 async function submitRename(page: Page) {
-    await page.getByRole("button", { name: "Submit" }).click();
+    // by the keyboard: the toast of an earlier submit may cover the button,
+    // and stays while the pointer is on it, as it is while a click waits
+    // for the toast to go
+    await page.getByRole("button", { name: "Submit" }).press("Enter");
     await page
         .getByRole("alertdialog")
         .getByRole("button", { name: "Change ID" })
