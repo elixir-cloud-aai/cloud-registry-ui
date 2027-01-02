@@ -14,7 +14,7 @@
         "test:e2e": "playwright test"
     },
     "dependencies": {
-        "@elixir-cloud/cloud-registry": "2.0.0-alpha.50",
+        "@elixir-cloud/cloud-registry": "2.0.0-alpha.51",
         "@tanstack/react-form": "^1.33.5",
         "axios": "^1.21.0",
         "class-variance-authority": "^0.7.1",
