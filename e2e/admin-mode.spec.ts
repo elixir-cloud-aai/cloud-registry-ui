@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import {
+    adminServiceReads,
     expect,
     isApprovalsRead,
     isRead,
+    leaveApp,
     login,
     openPage,
     registerService,
@@ -15,7 +17,9 @@ import {
 
 /**
  * Open a service's page, once its reads have finished, those for the
- * user's roles included
+ * user's roles included. Only without admin rights (in user mode, or if
+ * they don't apply): with them, the page reads more, see
+ * `adminServiceReads()`
  * @param page Page, logged in
  * @param id ID of the service
  */
@@ -95,7 +99,7 @@ test.describe("admin mode", () => {
         await waitForReads(
             page,
             () => userMode.click(),
-            serviceReads(service.id),
+            adminServiceReads(service.id),
         );
         await expect(adminMode).toBeVisible();
         await expect(adminMode).toHaveAttribute("aria-pressed", "true");
@@ -106,7 +110,11 @@ test.describe("admin mode", () => {
 
         // kept on reloads; the switch below loads the page again, which
         // would cut off its reads
-        await waitForReads(page, () => page.reload(), serviceReads(service.id));
+        await waitForReads(
+            page,
+            () => page.reload(),
+            adminServiceReads(service.id),
+        );
         await expect(adminMode).toBeVisible();
         await expect(verify).toBeVisible();
 
@@ -160,6 +168,7 @@ test.describe("admin mode", () => {
                 });
                 await expect.poll(() => hasRedBackground(adminMode)).toBe(true);
             }
+            await leaveApp(page);
             await page.context().clearCookies();
         }
     });

@@ -4,6 +4,8 @@ import {
     api,
     changeServiceInfo,
     expect,
+    isApprovalsRead,
+    isRead,
     login,
     openPage,
     publishRules,
@@ -13,6 +15,7 @@ import {
     serviceWithInfo,
     test,
     tokenOf,
+    waitForReads,
 } from "./fixtures";
 
 // a minute, with a margin for the clocks
@@ -88,7 +91,7 @@ test.describe("syncing services", () => {
         const owner = await tokenOf(browser, "owner");
         const service = await syncedService(owner);
 
-        await page.goto("/dashboard/services");
+        await openPage(page, "/dashboard/services", [isRead("/services")]);
         const row = await listed(page, service.name);
         await expect(row.getByText("Synced")).toBeVisible();
 
@@ -165,12 +168,21 @@ test.describe("syncing services", () => {
         ).toBeVisible();
 
         // another API: refused at once, and nothing changes
-        await page.goto(`/dashboard/services/view/${otherApi.id}`);
+        await openPage(
+            page,
+            `/dashboard/services/view/${otherApi.id}`,
+            serviceReads(otherApi.id),
+        );
         await expect(page.getByText("Synced", { exact: true })).toBeVisible();
         await changeServiceInfo(otherApi.key, {
             type: { group: "org.ga4gh", artifact: "wes", version: "1.1.0" },
         });
-        await page.getByRole("button", { name: "Sync now" }).click();
+        // the page reads the service again, which the next one would cut off
+        await waitForReads(
+            page,
+            () => page.getByRole("button", { name: "Sync now" }).click(),
+            [isApprovalsRead],
+        );
         await expect(
             page.getByText(/describes another type of service/),
         ).toBeVisible();

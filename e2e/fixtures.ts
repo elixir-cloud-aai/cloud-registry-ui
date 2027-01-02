@@ -89,6 +89,20 @@ function serviceReads(id: string) {
 }
 
 /**
+ * The reads that a service's page starts last for admins in admin mode:
+ * those of `serviceReads()` and, once they show that the service isn't
+ * synced, the listing of the registry (see `useOwnEntry()`). Use
+ * `serviceReads()` for services with sync, if the registry's rules turn
+ * sync off, or if the admin rights don't apply: the page doesn't read the
+ * listing then, and the wait would only end with the test's timeout
+ * @param id ID of the service
+ * @returns Matchers for `waitForReads()`
+ */
+function adminServiceReads(id: string) {
+    return [...serviceReads(id), isRead("/service-info/listing")];
+}
+
+/**
  * The reads that a service's edit form (`/dashboard/services/update/<id>`)
  * starts last: those of its page (`serviceReads()`), and the second read
  * of the pending entries, as the form reads them for the types too. For
@@ -239,6 +253,17 @@ async function openPage(
     last: ((response: Response) => boolean)[],
 ) {
     return await waitForReads(page, () => page.goto(path), last);
+}
+
+/**
+ * Leave the app for an empty page, before a test changes the session's
+ * cookies: the app looks for them whenever it renders, and would load its
+ * page again for the other user, with reads that the next page cuts off.
+ * The reads of the page must have ended (see `waitForReads()`)
+ * @param page Page
+ */
+async function leaveApp(page: Page) {
+    await page.goto("about:blank");
 }
 
 /**
@@ -641,6 +666,7 @@ async function failWithConflict(
 
 export {
     addTesType,
+    adminServiceReads,
     api,
     changeServiceInfo,
     editFormReads,
@@ -649,6 +675,7 @@ export {
     fillCreateForm,
     isApprovalsRead,
     isRead,
+    leaveApp,
     login,
     newService,
     openCreateForm,
